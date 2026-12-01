@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whence — where did this file come from?</title>
+<meta name="description" content="Drop any file and find out whether X Layer holds it: which DeWEB site stored it, who holds that site, and whether it is still there. The file never leaves your device.">
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="whence.css">
+</head>
+<body>
+<div class="top">
+  <div class="mark"><img src="logo.png" alt="" onerror="this.remove()"><span>Whence</span></div>
+  <p class="tag">Where did this file come from? Drop it here — X Layer answers.</p>
+</div>
+<main>
+  <nav class="tabs">
+    <button class="on" data-pane="check">Check a file</button>
+    <button data-pane="publish">For publishers</button>
+    <button data-pane="how">How it works</button>
+  </nav>
+
+  <section id="check" class="pane">
+    <label id="drop" class="drop">
+      <input id="pick" type="file" multiple hidden>
+      <strong>Drop a file here</strong>
+      <span>or click to choose one. A whitepaper, an audit report, an installer, a photo, a certificate — anything.</span>
+      <em>Your file never leaves this device. Whence computes its SHA-256 here and compares only that fingerprint.</em>
+    </label>
+    <div class="alt">
+      <label class="folder">Check a whole folder<input id="pickdir" type="file" webkitdirectory multiple hidden></label>
+      <label class="from">Sent as coming from <input id="from" placeholder="optional: the publisher's on-chain name, e.g. 20.2.272.tape" spellcheck="false" autocomplete="off"></label>
+      <form id="hashform"><input id="hash" placeholder="…or paste a SHA-256 fingerprint" spellcheck="false" autocomplete="off"><button>Look up</button></form>
+    </div>
+    <div id="results"></div>
+  </section>
+
+  <section id="publish" class="pane" hidden>
+    <h2>Make your files checkable</h2>
+    <p>Whence recognises two kinds of proof on X Layer, and you can use either from your own DeWEB site:</p>
+    <ol>
+      <li><b>Store the file itself.</b> Every file in a DeWEB container carries the SHA-256 you declared when you stored it. Anyone who drops a copy into Whence sees your site, the path and the date.</li>
+      <li><b>Store a list of fingerprints.</b> For certificates, invoices or big downloads, store one small text file — for example <code>/SHA256SUMS</code> — in the standard <code>sha256sum</code> format. Whence reads every 64-character fingerprint quoted in small on-chain text files, so each listed file becomes checkable without storing the file itself. To withdraw one, store the list again without that line.</li>
+    </ol>
+    <label class="drop small"><input id="kit" type="file" multiple hidden><strong>Drop the files you want to publish</strong><span>Whence writes the SHA256SUMS list for you, on this device.</span></label>
+    <textarea id="sums" readonly placeholder="Your SHA256SUMS list appears here."></textarea>
+    <a id="sumsdl" download="SHA256SUMS" hidden>Download SHA256SUMS</a>
+    <p class="fine">Upload the list into your container with the TapeOut tools you already use. Whence never asks for a wallet and never writes to the chain.</p>
+  </section>
+
+  <section id="how" class="pane" hidden>
+    <h2>How Whence reads the chain</h2>
+    <ul>
+      <li><b>The index.</b> At one pinned block Whence lists every opened circuit container on X Layer, reads each file record in <code>SiteRegistry.fileInfo</code> (size, type, declared SHA-256, last set) and the bytes of every small text file, collecting the fingerprints those files quote. It ships as one JSON file, and “Refresh index from chain” rebuilds the file records in your browser.</li>
+      <li><b>The match.</b> Your file's SHA-256 is compared with the index. A hit is then re-read live at a fresh pinned block — the file record, the name's activation in <code>DomainBinding</code>, and the circuit holder via <code>ownerOf</code> — from two node operators (OKX and dRPC). Whence reports agreement only when both return identical bytes.</li>
+      <li><b>Lists.</b> For a fingerprint quoted inside an on-chain list, Whence downloads that list from the chain, checks it against its own declared SHA-256 and shows you the exact line.</li>
+      <li><b>Receipts.</b> Each check can be saved as a JSON receipt with the block, the operators and every location, or shared as a link that repeats the check from scratch.</li>
+    </ul>
+  </section>
+  <p id="indexline" class="indexline">Loading the index…</p>
+  <button id="refresh" class="refresh">Refresh index from chain</button>
+</main>
+<script type="module" src="whence.js"></script>
+</body>
+</html>
